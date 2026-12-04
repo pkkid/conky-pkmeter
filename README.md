@@ -45,6 +45,16 @@ makes undecorated windows click-through), so pkmeter hides the title bar with
   other content is ignored. The widget hides when there are no items. Click the
   header to open the file, or click an item to check or uncheck it in the file.
 
+## View Windows
+
+Views are extra windows set in `config.views` and turned on from the right
+click menu, such as *Clock window* for a large clock and date (set its font,
+sizes, and color in `config.views.clock`; the default font is Merriweather).
+Each view runs as its own conky process with `PKMETER_VIEW=<name>`, drawn by
+`pkm/views/<name>.lua`. Hold Super and drag to move it. Right click a view for
+its options or *Close*. Open views are saved to `toggles.json`, reopen when
+pkmeter starts, and close on *Quit*.
+
 ## AI Usage
 
 The `aiusage` widget shows Claude, Codex, and Gemini limits in one table, with a row
@@ -166,8 +176,8 @@ The top of the menu holds the clicked widget's options, such as refreshing,
 °F or °C, log scale graphs, the weather icon theme, the process sort, 12 or 24
 hour time, or opening a related app. *Copy external IP* needs `wl-copy` or
 `xclip`. Every widget can also be moved up, moved down, or hidden. The bottom
-holds *Widgets* to turn each widget on or off, plus edit config, reload, and
-quit.
+holds *Widgets* to turn each widget on or off, view windows (see
+[View Windows](#view-windows)), plus edit config, reload, and quit.
 
 Choices are saved to `toggles.json` beside `conkyrc` and kept across restarts.
 The widget order in `config.lua` is used until you move or hide a widget, after

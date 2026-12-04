@@ -28,6 +28,20 @@ config.menu_hover = '#504945'
 config.radius = 10                        -- Corner radius of the widget stack (0 for square)
 config.border = '#44444466'               -- 1px border around the widget stack (nil for none)
 
+-- Views
+-- Extra windows turned on from the right click menu. Each one is drawn by
+-- pkm/views/<name>.lua in its own conky process; hold Super and drag to move.
+config.views = {
+  clock = {
+    width = 560,                          -- Window width
+    height = 300,                         -- Window height
+    font = 'Merriweather',                -- Font for the time and date
+    time_size = 180,                      -- Time font size
+    date_size = 60,                       -- Date font size
+    color = '#a89984',                    -- Text color
+  },
+}
+
 -- Widgets
 config.clock = {
   onclick = 'gnome-clocks',               -- Click action

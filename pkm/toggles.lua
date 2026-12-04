@@ -36,8 +36,10 @@ function toggles.get(section, key, default)
 end
 
 -- Set
--- Saves the value for a section key; nil removes it
+-- Saves the value for a section key; nil removes it. Re-reads the file first
+-- so a view window and the main window do not overwrite each other's changes.
 function toggles.set(section, key, value)
+  toggles.data = nil
   local data = toggles.load()
   data[section] = data[section] or {}
   data[section][key] = value

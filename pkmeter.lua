@@ -6,9 +6,11 @@ local draw = require 'pkm/draw'
 local menu = require 'pkm/menu'
 local toggles = require 'pkm/toggles'
 local utils = require 'pkm/utils'
+local views = require 'pkm/views'
 
 pkmeter = {}
 pkmeter.ROOT = config.root or io.popen('pwd'):read('*l')
+pkmeter.TITLE = views.current and 'PKMeter '..views.current or 'PKMeter'  -- Matches conkyrc
 config = utils.merge(config, config['['..utils.parse('nodename')..']'] or {})
 
 -- Draw Rounded
@@ -184,11 +186,52 @@ function pkmeter:menu_items(name, widget)
   end
   table.insert(items, {title='PKMeter'})
   table.insert(items, {label='Widgets', items=function() return self:widgets_menu() end})
+  for _, item in ipairs(views.menu_items()) do table.insert(items, item) end
   table.insert(items, {label='Edit config', action=function()
     os.execute("xdg-open '"..self.ROOT:gsub("'", "'\\''").."/config.lua' &") end})
   table.insert(items, {label='Reload', action=function() self:signal('USR1') end})
-  table.insert(items, {label='Quit', action=function() self:signal('TERM') end})
+  table.insert(items, {label='Quit', action=function()
+    views.close_all()
+    self:signal('TERM')
+  end})
   return items
+end
+
+-- View Menu Items
+-- Returns the right click menu items of a view window
+function pkmeter:view_menu_items()
+  local view = views.module(views.current)
+  local items = {{title=view.title}}
+  for _, item in ipairs(view.menu and view:menu() or {}) do table.insert(items, item) end
+  table.insert(items, {separator=true})
+  table.insert(items, {label='Close', action=function()
+    toggles.set('views', views.current, nil)
+    os.remove(views.pidfile(views.current))
+    self:signal('TERM')
+  end})
+  return items
+end
+
+-- View Mouse Event
+-- Handles mouse events in a view window: right click opens its menu
+function pkmeter:view_mouse_event(event)
+  if menu.mouse(event) then return true end
+  if event.type ~= 'button_down' then return end
+  if event.button == 'right' then
+    menu.open(event.x, event.y, function() return self:view_menu_items() end)
+    return true
+  end
+  local view = views.module(views.current)
+  if view.click then view:click(event, event.x, event.y) end
+end
+
+-- Draw View
+-- Draws a view window and its menu
+function pkmeter:draw_view()
+  local ok, err = pcall(function() views.module(views.current):draw() end)
+  if not ok then io.stderr:write('View '..views.current..' failed: '..tostring(err)..'\n') end
+  ok, err = pcall(menu.draw)
+  if not ok then io.stderr:write('Menu failed: '..tostring(err)..'\n') end
 end
 
 -- Open Menu
@@ -230,6 +273,7 @@ end
 -- Conky Mouse Event
 -- Called on conky mouse events
 function conky_mouse_event(event)
+  if views.current then return pkmeter:view_mouse_event(event) end
   if event.type == 'mouse_move' then
     pkmeter.pointer = {x=event.x, y=event.y}
   elseif event.type == 'mouse_leave' then
@@ -266,7 +310,7 @@ function pkmeter:undecorate()
   if self.undecorated then return end
   self.undecorated = true
   os.execute("(for w in $(xdotool search --class Conky); do "..
-    "[ \"$(xdotool getwindowname $w)\" = PKMeter ] && "..
+    "[ \"$(xdotool getwindowname $w)\" = '"..self.TITLE.."' ] && "..
     "xprop -id $w -f _MOTIF_WM_HINTS 32c -set _MOTIF_WM_HINTS '2, 0, 0, 0, 0'; "..
     "done) >/dev/null 2>&1 &")
 end
@@ -276,15 +320,20 @@ end
 function conky_main()
   if conky_window == nil then return end
   pkmeter:undecorate()
+  views.start()
   local cs = cairo_xlib_surface_create(conky_window.display, conky_window.drawable,
       conky_window.visual, conky_window.width, conky_window.height)
   cr = cairo_create(cs)
-  -- Draw the widgets and menu
-  pkmeter:draw_rounded()
-  local ok, err = pcall(pkmeter.draw_tooltip, pkmeter)
-  if not ok then io.stderr:write('Tooltip failed: '..tostring(err)..'\n') end
-  ok, err = pcall(menu.draw)
-  if not ok then io.stderr:write('Menu failed: '..tostring(err)..'\n') end
+  if views.current then
+    pkmeter:draw_view()
+  else
+    -- Draw the widgets and menu
+    pkmeter:draw_rounded()
+    local ok, err = pcall(pkmeter.draw_tooltip, pkmeter)
+    if not ok then io.stderr:write('Tooltip failed: '..tostring(err)..'\n') end
+    ok, err = pcall(menu.draw)
+    if not ok then io.stderr:write('Menu failed: '..tostring(err)..'\n') end
+  end
   -- Clean up
   cairo_destroy(cr)
   cairo_surface_destroy(cs)
