@@ -9,7 +9,7 @@ AI usage (Claude, Codex, and OpenRouter credits), and to do list widgets.
 ## Installation
 
 ```bash
-sudo apt install conky-all lua-socket lua-sec playerctl curl unzip
+sudo apt install conky-all lua-socket lua-sec playerctl curl unzip x11-utils xdotool
 git clone https://github.com/pkkid/conky-pkmeter.git
 cd conky-pkmeter
 conky -c conkyrc
@@ -24,7 +24,10 @@ right click menu instead (see [Right Click Menu](#right-click-menu)).
 Long titles, including accented characters and emoji, are shortened to fit.
 Set `radius` in `config.lua` to round the corners of the widget stack (0 for
 square corners) and `border` for its 1px outline (nil for none). `gap_x` and
-`gap_y` in `conkyrc` set where the window sits.
+`gap_y` in `conkyrc` set where the window starts; hold Super and drag to move
+it until the next restart. It is a `normal` window, not `undecorated` (conky
+makes undecorated windows click-through), so pkmeter hides the title bar with
+`xprop` and `xdotool`, finding the window by its `own_window_title`.
 
 - `system`: Set `coretempstr` to the CPU temperature sensor. Sensors such as
   `hwmon coretemp temp 1` can use the driver name from
@@ -149,14 +152,7 @@ Add the following command to Ubuntu Startup Applications:
 [Conky issue #2047](https://github.com/brndnmtthws/conky/issues/2047) can cause
 mouse clicks to be reported as `mouse_enter` under XWayland and some X11 window
 managers. As a temporary workaround, handle `mouse_enter` instead of
-`button_down` in `pkmeter.lua` and use:
-
-```lua
-own_window_type = 'normal',
-own_window_hints = 'skip_taskbar,sticky,below',
-```
-
-This workaround may display a window title on the panel.
+`button_down` in `pkmeter.lua`.
 
 ## Right Click Menu
 

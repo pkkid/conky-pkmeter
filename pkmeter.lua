@@ -258,10 +258,24 @@ function conky_mouse_event(event)
   end
 end
 
+-- Undecorate
+-- Hides the title bar once with the Motif hint, since conky's undecorated hint
+-- also makes the window click-through. Finds the Conky class window by its
+-- conkyrc title, since the window manager's frame shares the title.
+function pkmeter:undecorate()
+  if self.undecorated then return end
+  self.undecorated = true
+  os.execute("(for w in $(xdotool search --class Conky); do "..
+    "[ \"$(xdotool getwindowname $w)\" = PKMeter ] && "..
+    "xprop -id $w -f _MOTIF_WM_HINTS 32c -set _MOTIF_WM_HINTS '2, 0, 0, 0, 0'; "..
+    "done) >/dev/null 2>&1 &")
+end
+
 -- Conky Main
 -- Called by Conky to render the widgets
 function conky_main()
   if conky_window == nil then return end
+  pkmeter:undecorate()
   local cs = cairo_xlib_surface_create(conky_window.display, conky_window.drawable,
       conky_window.visual, conky_window.width, conky_window.height)
   cr = cairo_create(cs)
