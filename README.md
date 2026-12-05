@@ -1,6 +1,6 @@
 # Conky-PKMeter
 
-<img align="right" src="preview.png">
+<img align="right" src="preview.png" style="z-index:999">
 
 A Conky configuration written entirely in Lua. It includes clock, weather,
 system, GPU, process, network, filesystem, media, Discord voice, Bambu printer,
