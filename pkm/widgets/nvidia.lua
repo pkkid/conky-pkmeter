@@ -23,6 +23,7 @@ nvidia.history_temp = nil
 -- Draw
 -- Draw this widget
 function nvidia:draw()
+  if self.error then return self:draw_error() end
   self.height = 157
 
   -- Header
@@ -52,6 +53,29 @@ function nvidia:draw()
   draw.ringgraph{value=self.mempct, x=172, y=self.origin+109, radius=9, width=5, color=color_mem, bgcolor=config.graph_bg} -- memory percent
 end
 
+-- Draw Error
+-- Draw the widget frame with a centered message when nvidia-smi fails
+function nvidia:draw_error()
+  self.height = 90
+  draw.widget_header(self.origin, self.height, 'NVIDIA', self.cardname or 'Unavailable')
+  local x = conky_window.width / 2
+  draw.text{x=x, y=self.origin+62, text=self.error[1], color=config.value, align='center'}
+  draw.text{x=x, y=self.origin+77, text=self.error[2], color=config.label, align='center',
+    maxwidth=conky_window.width-20}
+end
+
+-- Error Message
+-- Returns a two line message describing why nvidia-smi returned no data
+function nvidia:error_message(result)
+  if result:lower():find('mismatch') then
+    local version = result:match('NVML library version:%s*(%S+)')
+    local title = version and 'Driver updated to v'..version or 'Driver updated'
+    return {title, 'Reboot to view GPU stats'}
+  end
+  local line = utils.trim(result):match('^[^\n]*')
+  return {'nvidia-smi failed', line ~= '' and line or 'No output'}
+end
+
 -- Update
 -- Update NVIDIA Data
 function nvidia:update()
@@ -62,9 +86,18 @@ function nvidia:update()
     local data, i = {}, 0
     for value in result:gmatch('[^,]+') do
       i = i + 1
+      if not self.QUERY_GPU[i] then break end
       local key = self.QUERY_GPU[i]:gsub('%.','_')
       data[key] = utils.trim(value)
     end
+
+    -- Show a message instead of stats when nvidia-smi fails (often after a driver update)
+    self.last_update = socket.gettime()
+    if i < #self.QUERY_GPU then
+      self.error = self:error_message(result)
+      return
+    end
+    self.error = nil
 
     self.cardname = utils.trim(data['name']:gsub('NVIDIA GeForce', ''))
     self.driver = 'v'..data.driver_version
