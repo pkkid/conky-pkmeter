@@ -65,9 +65,17 @@ function utils.check_update(last_update, update_interval)
 end
 
 
+-- Shell Quote
+-- Quotes a single argument for a POSIX shell command
+function utils.shell_quote(value)
+  return "'"..value:gsub("'", "'\\''").."'"
+end
+
+
 -- Config Dir
 -- Returns the directory of the loaded conkyrc, or the pkmeter root
 function utils.config_dir()
+  if not pkmeter then return '.' end  -- conkyrc reads panel settings before Lua hooks load
   local dir = (conky_config or ''):match('^(.*)/')
   if not dir then return pkmeter.ROOT end
   if dir:sub(1, 1) ~= '/' then return pkmeter.ROOT..'/'..dir end

@@ -10,7 +10,7 @@ local views = require 'pkm/views'
 
 pkmeter = {}
 pkmeter.ROOT = config.root or io.popen('pwd'):read('*l')
-pkmeter.TITLE = views.current and 'PKMeter '..views.current or 'PKMeter'  -- Matches conkyrc
+pkmeter.TITLE = views.window_title(views.current)
 config = utils.merge(config, config['['..utils.parse('nodename')..']'] or {})
 
 -- Draw Rounded
@@ -27,12 +27,7 @@ function pkmeter:draw_rounded()
   draw.rounded_path(0, 0, conky_window.width, height, radius)
   cairo_fill(cr)
   cairo_pattern_destroy(pattern)
-  if config.border and height > 0 then
-    cairo_set_source_rgba(cr, utils.hex_to_rgba(config.border))
-    cairo_set_line_width(cr, 1)
-    draw.rounded_path(0.5, 0.5, conky_window.width-1, height-1, radius-0.5)
-    cairo_stroke(cr)
-  end
+  draw.border(conky_window.width, height)
   cairo_surface_flush(cairo_get_target(cr))
   draw.flush_images()
 end
@@ -186,9 +181,8 @@ function pkmeter:menu_items(name, widget)
   end
   table.insert(items, {title='PKMeter'})
   table.insert(items, {label='Widgets', items=function() return self:widgets_menu() end})
-  for _, item in ipairs(views.menu_items()) do table.insert(items, item) end
-  table.insert(items, {label='Edit config', action=function()
-    os.execute("xdg-open '"..self.ROOT:gsub("'", "'\\''").."/config.lua' &") end})
+  table.insert(items, {label='Panels', items=views.menu_items})
+  table.insert(items, menu.command('Edit config', 'xdg-open '..utils.shell_quote(self.ROOT..'/config.lua')))
   table.insert(items, {label='Reload', action=function() self:signal('USR1') end})
   table.insert(items, {label='Quit', action=function()
     views.close_all()
@@ -201,9 +195,10 @@ end
 -- Returns the right click menu items of a view window
 function pkmeter:view_menu_items()
   local view = views.module(views.current)
-  local items = {{title=view.title}}
+  local items = {}
+  if not view.compact_menu then table.insert(items, {title=view.title}) end
   for _, item in ipairs(view.menu and view:menu() or {}) do table.insert(items, item) end
-  table.insert(items, {separator=true})
+  if not view.compact_menu then table.insert(items, {separator=true}) end
   table.insert(items, {label='Close', action=function()
     toggles.set('views', views.current, nil)
     os.remove(views.pidfile(views.current))
@@ -215,20 +210,24 @@ end
 -- View Mouse Event
 -- Handles mouse events in a view window: right click opens its menu
 function pkmeter:view_mouse_event(event)
+  local view = views.module(views.current)
+  if event.type == 'mouse_enter' and view.enter then view:enter(event) end
   if menu.mouse(event) then return true end
   if event.type ~= 'button_down' then return end
   if event.button == 'right' then
     menu.open(event.x, event.y, function() return self:view_menu_items() end)
     return true
   end
-  local view = views.module(views.current)
-  if view.click then view:click(event, event.x, event.y) end
+  if view.click then return view:click(event, event.x, event.y) end
 end
 
 -- Draw View
 -- Draws a view window and its menu
 function pkmeter:draw_view()
-  local ok, err = pcall(function() views.module(views.current):draw() end)
+  local pointer = not menu.source and self.pointer
+  local ok, err = pcall(function()
+    views.module(views.current):draw(pointer and pointer.x, pointer and pointer.y)
+  end)
   if not ok then io.stderr:write('View '..views.current..' failed: '..tostring(err)..'\n') end
   ok, err = pcall(menu.draw)
   if not ok then io.stderr:write('Menu failed: '..tostring(err)..'\n') end
@@ -273,12 +272,12 @@ end
 -- Conky Mouse Event
 -- Called on conky mouse events
 function conky_mouse_event(event)
-  if views.current then return pkmeter:view_mouse_event(event) end
-  if event.type == 'mouse_move' then
+  if event.type == 'mouse_move' or (views.current and event.type == 'mouse_enter') then
     pkmeter.pointer = {x=event.x, y=event.y}
   elseif event.type == 'mouse_leave' then
     pkmeter.pointer = nil
   end
+  if views.current then return pkmeter:view_mouse_event(event) end
   if menu.mouse(event) then return true end
   if event.type == 'button_down' then
     -- A left click while a tooltip is pinned only closes the tooltip

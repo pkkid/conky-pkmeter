@@ -156,7 +156,7 @@ function menu.draw()
           draw.text{x=box.x+box.width-10, y=y+13, text='›', color=config.label, align='right'}
           maxwidth = maxwidth - 14
         end
-        draw.text{x=box.x+box.indent, y=y+13, text=item.label, color=config.value,
+        draw.text{x=box.x+box.indent, y=y+menu.ROW_HEIGHT/2+4, text=item.label, color=config.value,
           maxwidth=maxwidth-box.indent+10}
       end
       table.insert(menu.rows, {item=item, y=y, height=menu.ROW_HEIGHT})

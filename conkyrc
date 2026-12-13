@@ -33,18 +33,30 @@ conky.config = {
   update_interval = 0.25,         -- Conky update interval in seconds; fps=1/<value>
 }
 
--- View Window
--- PKMETER_VIEW=<name> opens a view from config.views in its own window
+-- Panel Window
+-- PKMETER_VIEW=<name> opens a panel from config.views in its own window
 local view = os.getenv('PKMETER_VIEW')
 local ok, settings = pcall(function() return dofile('config.lua').views[view] end)
 if view and ok and settings then
-  conky.config.own_window_title = 'PKMeter '..view
+  conky.config.own_window_title = require('pkm/views').window_title(view)
   conky.config.alignment = 'middle_middle'
   conky.config.gap_x = 0
   conky.config.gap_y = 0
+  if view == 'projects' then
+    local projects = require 'pkm/projects'
+    local position = projects.position()
+    local layout = projects.layout(settings, projects.pins())
+    -- Keep the icons in place when the label moves to the left or above.
+    conky.config.alignment = 'top_middle'
+    conky.config.gap_x = position.x + layout.bar_x
+    conky.config.gap_y = position.y - layout.bar_y
+    conky.config.xinerama_head = settings.head or 0
+    settings.width, settings.height = layout.width, layout.height
+  end
   conky.config.minimum_width = settings.width
   conky.config.maximum_width = settings.width
   conky.config.minimum_height = settings.height
+  conky.config.update_interval = settings.update_interval or conky.config.update_interval
 end
 
 conky.text = [[]]

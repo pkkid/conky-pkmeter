@@ -199,6 +199,16 @@ function draw.rounded_path(x, y, width, height, radius)
   cairo_close_path(cr)
 end
 
+-- Panel Border
+-- Outlines the rounded panel with the theme's one-pixel border
+function draw.border(width, height)
+  if not config.border or height <= 0 then return end
+  cairo_set_source_rgba(cr, utils.hex_to_rgba(config.border))
+  cairo_set_line_width(cr, 1)
+  draw.rounded_path(0.5, 0.5, width-1, height-1, (config.radius or 0)-0.5)
+  cairo_stroke(cr)
+end
+
 -- Draw Ring
 --  args.x (number): x-coordinate where the ring will be drawn. Default is 0.
 --  args.y (number): y-coordinate where the ring will be drawn. Default is 0.

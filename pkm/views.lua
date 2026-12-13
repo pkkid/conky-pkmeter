@@ -12,6 +12,13 @@ local views = {}
 views.current = config.views and config.views[os.getenv('PKMETER_VIEW') or ''] and os.getenv('PKMETER_VIEW')
 views.started = false   -- Set once the pid file is written or saved views are opened
 
+-- Window Title
+-- Keeps Conky and X11 lookups in sync without changing saved panel keys
+function views.window_title(name)
+  if name == 'projects' then name = require('pkm/projects').title end
+  return name and 'PKMeter '..name or 'PKMeter'
+end
+
 -- Names
 -- Returns the configured view names in sorted order
 function views.names()
@@ -62,9 +69,19 @@ function views.open(name)
   if views.pid(name) then return end
   local conkyrc = conky_config or 'conkyrc'
   if conkyrc:sub(1, 1) ~= '/' then conkyrc = pkmeter.ROOT..'/'..conkyrc end
-  local quote = function(s) return "'"..s:gsub("'", "'\\''").."'" end
+  local quote = utils.shell_quote
   os.execute(string.format('cd %s && PKMETER_VIEW=%s setsid conky -c %s >/dev/null 2>&1 &',
     quote(utils.config_dir()), quote(name), quote(conkyrc)))
+end
+
+-- Restart
+-- Use a fresh process so Conky forgets its cached X11 window when the panel moves
+function views.restart()
+  if views.restarting then return end
+  views.restarting = true
+  os.remove(views.pidfile(views.current))
+  views.open(views.current)
+  pkmeter:signal('TERM')
 end
 
 -- Close
@@ -112,7 +129,7 @@ function views.menu_items()
   local items = {}
   for _, name in ipairs(views.names()) do
     local open = views.pid(name) ~= nil
-    table.insert(items, {label=views.module(name).title..' window', checked=open,
+    table.insert(items, {label=views.module(name).title, checked=open,
       action=function() views.set(name, not open) end})
   end
   return items

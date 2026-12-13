@@ -28,8 +28,8 @@ config.menu_hover = '#504945'
 config.radius = 10                        -- Corner radius of the widget stack (0 for square)
 config.border = '#44444466'               -- 1px border around the widget stack (nil for none)
 
--- Views
--- Extra windows turned on from the right click menu. Each one is drawn by
+-- Panels
+-- Extra windows turned on from the Panels menu. Each one is drawn by
 -- pkm/views/<name>.lua in its own conky process; hold Super and drag to move.
 config.views = {
   clock = {
@@ -39,6 +39,15 @@ config.views = {
     time_size = 180,                      -- Time font size
     date_size = 60,                       -- Date font size
     color = '#a89984',                    -- Text color
+  },
+  projects = {
+    head = 0,
+    height = 52,
+    spacing = 32,                         -- Distance between icon centers
+    icon_size = 16,                       -- Icon width and height in pixels
+    update_interval = 0.05,               -- Smooth hover fades in this panel only
+    pin_interval = 30,                    -- Seconds between checks for local T3 Code pins
+    pin_order = {},                       -- Optional T3 titles to put first, e.g. {'scripts', 'cam-ui'}
   },
 }
 

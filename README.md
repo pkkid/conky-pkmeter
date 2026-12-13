@@ -45,15 +45,40 @@ makes undecorated windows click-through), so pkmeter hides the title bar with
   other content is ignored. The widget hides when there are no items. Click the
   header to open the file, or click an item to check or uncheck it in the file.
 
-## View Windows
+## Panels
 
-Views are extra windows set in `config.views` and turned on from the right
-click menu, such as *Clock window* for a large clock and date (set its font,
-sizes, and color in `config.views.clock`; the default font is Merriweather).
-Each view runs as its own conky process with `PKMETER_VIEW=<name>`, drawn by
-`pkm/views/<name>.lua`. Hold Super and drag to move it. Right click a view for
-its options or *Close*. Open views are saved to `toggles.json`, reopen when
-pkmeter starts, and close on *Quit*.
+Right click a widget and choose *Panels › Clock* or *Panels › T3 Projects*.
+Each panel runs in its own Conky window. Hold Super and drag to move it, or
+right click for options and *Close*. Open panels are saved in `toggles.json`,
+reopen at startup, and close on *Quit*.
+
+Set panel appearance in `config.views` and the T3 Projects monitor with
+`config.views.projects.head`. Clock uses Merriweather by default.
+
+### T3 Projects
+
+Pin or unpin projects in T3 Code to change the panel. It reads local pins
+every 30 seconds with `sqlite3` in read-only mode. Right click and choose
+*Reload* to refresh immediately. Pins appear in the order pinned. Set
+`config.views.projects.pin_order` to a list of T3 titles to put first.
+
+Right click the panel and choose *Use vertical* or *Use horizontal*. The
+same menu moves the hover text left or right of a column, or above or below
+a row. The panel remembers each layout's text position separately. It starts
+horizontal with text below. Vertical text defaults to the right.
+
+Icons are 16×16 pixels by default. Set `config.views.projects.icon_size` to
+change it. The panel starts at the top center. After a Super-drag it reopens
+at the new position to keep X11 mouse coordinates in sync.
+
+Click to create and open an empty T3 Code thread.
+It appears in the sidebar immediately. No message is sent or agent started.
+This uses the `t3` CLI on `PATH` or in `~/.t3/bin` and a 20-second local MCP
+session. The panel runs the launcher with `lua` and reports errors via `notify-send`.
+
+Icons and initials use Conky's `config.default_font_color`. The panel ignores
+T3 icon colors and preserves favicon shading in monochrome.
+Lucide icons are cached from Iconify with `curl` and displayed by Imlib2's SVG loader.
 
 ## AI Usage
 
@@ -176,8 +201,8 @@ The top of the menu holds the clicked widget's options, such as refreshing,
 °F or °C, log scale graphs, the weather icon theme, the process sort, 12 or 24
 hour time, or opening a related app. *Copy external IP* needs `wl-copy` or
 `xclip`. Every widget can also be moved up, moved down, or hidden. The bottom
-holds *Widgets* to turn each widget on or off, view windows (see
-[View Windows](#view-windows)), plus edit config, reload, and quit.
+holds *Widgets* to turn each widget on or off, [Panels](#panels), edit config,
+reload, and quit.
 
 Choices are saved to `toggles.json` beside `conkyrc` and kept across restarts.
 The widget order in `config.lua` is used until you move or hide a widget, after
