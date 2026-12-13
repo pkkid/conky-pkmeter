@@ -192,7 +192,7 @@ function projects:enter(event)
   local dx, dy = x - (event.x_abs - event.x), y - (event.y_abs - event.y)
   if math.abs(dx) <= 2 and math.abs(dy) <= 2 then return end
   local position = list.position()
-  local scale = conky_window.text_width / (layout.width + (settings.shift or 0))
+  local scale = conky_window.text_width / layout.width
   if scale <= 0 then return end
   toggles.set('projects', 'position', {x=position.x - math.floor(dx/scale + 0.5),
     y=position.y + math.floor(dy/scale + 0.5)})
