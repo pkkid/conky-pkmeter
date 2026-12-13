@@ -16,6 +16,7 @@ views.started = false   -- Set once the pid file is written or saved views are o
 -- Keeps Conky and X11 lookups in sync without changing saved panel keys
 function views.window_title(name)
   if name == 'projects' then name = require('pkm/projects').title end
+  if name == 'reddit' then name = require('pkm/reddit').title end
   return name and 'PKMeter '..name or 'PKMeter'
 end
 

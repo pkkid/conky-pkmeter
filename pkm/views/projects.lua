@@ -136,18 +136,21 @@ local function draw_strip(hover)
       cairo_fill(cr)
     end
     if not item.text and not item.mask then item.mask = load_icon(item) end
+    local opacity = 0.75 + 0.25 * fade
+    local color = config.default_font_color..string.format('%02x', utils.round(255 * opacity))
     if item.mask then
-      cairo_set_source_rgba(cr, utils.hex_to_rgba(config.default_font_color))
+      cairo_set_source_rgba(cr, utils.hex_to_rgba(color))
       cairo_mask_surface(cr, item.mask, math.floor(center-size/2), top)
     elseif item.text then
-      cairo_set_source_rgba(cr, utils.hex_to_rgba(config.default_font_color..'24'))
+      local background = config.default_font_color..string.format('%02x', utils.round(0x24 * opacity))
+      cairo_set_source_rgba(cr, utils.hex_to_rgba(background))
       draw.rounded_path(center-size/2, top, size, size, size/4)
       cairo_fill(cr)
       draw.text{x=center, y=top+size*0.68, text=item.text, font='monospace',
-        size=size*0.52, align='center', maxwidth=size}
+        size=size*0.52, color=color, align='center', maxwidth=size}
     else
       draw.text{x=center, y=top+size*0.75, text=(item.name:match(utf8.charpattern) or '?'):upper(),
-        size=size*0.7, align='center', maxwidth=spacing-6}
+        size=size*0.7, color=color, align='center', maxwidth=spacing-6}
     end
   end
 end

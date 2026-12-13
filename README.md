@@ -47,13 +47,23 @@ makes undecorated windows click-through), so pkmeter hides the title bar with
 
 ## Panels
 
-Right click a widget and choose *Panels › Clock* or *Panels › T3 Projects*.
+Right click a widget and choose *Panels › Clock*, *Reddit Quotes*, or *T3 Projects*.
 Each panel runs in its own Conky window. Hold Super and drag to move it, or
 right click for options and *Close*. Open panels are saved in `toggles.json`,
 reopen at startup, and close on *Quit*.
 
-Set panel appearance in `config.views` and the T3 Projects monitor with
-`config.views.projects.head`. Clock uses Merriweather by default.
+Set the monitor (`head`) and appearance in `config.views`. Clock uses
+Merriweather by default.
+
+### Reddit Quotes
+
+Headlines and jokes rotate every minute at the bottom of the clock monitor,
+fading out and in over three steps each.
+Click to open the Reddit discussion or right click for the previous or next post.
+The panel uses `lua` and `curl` to refresh from the [Arctic Shift archive](https://arctic-shift.photon-reddit.com/)
+hourly and keeps the last batch if offline. Archived scores can lag.
+In `config.views.reddit`, set `subreddits`, `refresh_interval` and `rotate_interval`
+(seconds), `width` (1728px for a 1920px display), `size` and `subtitle_size`.
 
 ### T3 Projects
 
@@ -76,8 +86,8 @@ It appears in the sidebar immediately. No message is sent or agent started.
 This uses the `t3` CLI on `PATH` or in `~/.t3/bin` and a 20-second local MCP
 session. The panel runs the launcher with `lua` and reports errors via `notify-send`.
 
-Icons and initials use Conky's `config.default_font_color`. The panel ignores
-T3 icon colors and preserves favicon shading in monochrome.
+Icons and initials use `config.default_font_color` at 75% opacity and fade
+to full opacity on hover. The panel preserves favicon shading in monochrome.
 Lucide icons are cached from Iconify with `curl` and displayed by Imlib2's SVG loader.
 
 ## AI Usage

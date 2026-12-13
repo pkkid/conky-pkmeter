@@ -35,6 +35,7 @@ config.views = {
   clock = {
     width = 560,                          -- Window width
     height = 300,                         -- Window height
+    head = 1,                             -- Monitor to open on (0 is the first, see xrandr --listmonitors)
     font = 'Merriweather',                -- Font for the time and date
     time_size = 180,                      -- Time font size
     date_size = 60,                       -- Date font size
@@ -48,6 +49,21 @@ config.views = {
     update_interval = 0.05,               -- Smooth hover fades in this panel only
     pin_interval = 30,                    -- Seconds between checks for local T3 Code pins
     pin_order = {},                       -- Optional T3 titles to put first, e.g. {'scripts', 'cam-ui'}
+  },
+  reddit = {
+    head = 1,                             -- Same monitor as the clock
+    alignment = 'bottom_middle',
+    gap_y = 50,
+    width = 1728,                         -- 90% of a 1920px screen
+    height = 136,
+    font = 'Merriweather',
+    size = 42,
+    subtitle_size = 25,                   -- Maximum size for punchlines and post details
+    color = '#a89984',
+    refresh_interval = 3600,              -- Seconds between feed updates
+    rotate_interval = 60,                 -- Seconds per post
+    subreddits = {'news', 'technology', 'technews', 'worldnews', 'upliftingnews',
+      'positive_news', 'hackernews', 'nottheonion', 'goodnews', 'boston', 'jokes', 'dadjokes'},
   },
 }
 

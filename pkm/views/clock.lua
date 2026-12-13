@@ -16,7 +16,7 @@ clock.title = 'Clock'
 function clock:draw()
   local settings = config.views.clock
   local hour24 = toggles.get('clock', 'hour24', false)
-  local x = conky_window.width / 2
+  local x = settings.width / 2
   local time_y = settings.time_size * 0.86
   local date_y = time_y + settings.date_size * 1.7
   draw.text{x=x, y=time_y, text=utils.format_date(hour24 and '%H:%M' or '%-I:%M'),
