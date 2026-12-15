@@ -22,8 +22,9 @@ Window placement, size, and Conky behavior are configured in `conkyrc`.
 Display choices such as units, icon theme, and sort order are set from the
 right click menu instead (see [Right Click Menu](#right-click-menu)).
 Long titles, including accented characters and emoji, are shortened to fit.
-Set `radius` in `config.lua` to round the corners of the widget stack (0 for
-square corners) and `border` for its 1px outline (nil for none). `gap_x` and
+The widget stack and T3 Projects panel use a 5px corner radius by default.
+In `config.lua`, set `radius` to 0 for square corners or `border` to `nil`
+to remove the 1px outline. `gap_x` and
 `gap_y` in `conkyrc` set where the window starts; hold Super and drag to move
 it until the next restart. It is a `normal` window, not `undecorated` (conky
 makes undecorated windows click-through), so pkmeter hides the title bar with
