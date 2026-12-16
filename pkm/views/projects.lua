@@ -181,19 +181,10 @@ function projects:draw(x, y)
   end
 end
 
--- Enter
--- After a drag Conky can keep hit-testing the old position and discard clicks.
--- Compare the reported origin with X11 and reload at the actual position.
-function projects:enter(event)
-  if not layout or not event.x_abs or not event.y_abs then return end
-  local handle = io.popen("xdotool search --name '^"..pkmeter.TITLE.."$' getwindowgeometry --shell 2>/dev/null")
-  if not handle then return end
-  local geometry = handle:read('a')
-  handle:close()
-  local x, y = geometry:match('X=(%-?%d+)%s+Y=(%-?%d+)')
-  if not x then return end
-  local dx, dy = x - (event.x_abs - event.x), y - (event.y_abs - event.y)
-  if math.abs(dx) <= 2 and math.abs(dy) <= 2 then return end
+-- Moved
+-- Reopen at the snapped position so Conky hit-tests clicks at the new origin
+function projects:moved(dx, dy)
+  if not layout then return end
   local position = list.position()
   local scale = conky_window.text_width / layout.width
   if scale <= 0 then return end

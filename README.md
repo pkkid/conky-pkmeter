@@ -24,11 +24,16 @@ right click menu instead (see [Right Click Menu](#right-click-menu)).
 Long titles, including accented characters and emoji, are shortened to fit.
 The widget stack and T3 Projects panel use a 5px corner radius by default.
 In `config.lua`, set `radius` to 0 for square corners or `border` to `nil`
-to remove the 1px outline. `gap_x` and
-`gap_y` in `conkyrc` set where the window starts; hold Super and drag to move
-it until the next restart. It is a `normal` window, not `undecorated` (conky
-makes undecorated windows click-through), so pkmeter hides the title bar with
-`xprop` and `xdotool`, finding the window by its `own_window_title`.
+to remove the 1px outline.
+
+`gap_x` and `gap_y` in `conkyrc` set where the main window starts. Hold Super
+and drag to move it until the next restart. On release, the main window and
+panels snap their top-left corner to a 10px grid. Set `config.snap_grid` in
+`config.lua` to `5` for a finer grid or `0` to disable snapping.
+
+PKMeter uses a `normal` window because Conky makes `undecorated` windows
+click-through. It finds the window by its `own_window_title` with `xdotool`
+and hides the title bar with `xprop`.
 
 - `system`: Set `coretempstr` to the CPU temperature sensor. Sensors such as
   `hwmon coretemp temp 1` can use the driver name from

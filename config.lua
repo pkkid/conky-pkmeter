@@ -7,6 +7,7 @@ config = {}
 -- config.widgets = {'clock','openmeteo','system','nvidia','processes','networks','filesystems','nowplaying','custom'}
 config.widgets = {'clock','openmeteo','todolist','system','nvidia','processes','networks','filesystems','nowplaying','discord','bambu','aiusage'}
 config.default_update_interval = 2        -- Update interval for widgets (update conkyrc also)
+config.snap_grid = 10                     -- Snap windows after a Super-drag (pixels, 0 to disable)
 
 -- Theme
 config.default_font = 'nunito'

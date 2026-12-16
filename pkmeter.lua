@@ -211,7 +211,6 @@ end
 -- Handles mouse events in a view window: right click opens its menu
 function pkmeter:view_mouse_event(event)
   local view = views.module(views.current)
-  if event.type == 'mouse_enter' and view.enter then view:enter(event) end
   if menu.mouse(event) then return true end
   if event.type ~= 'button_down' then return end
   if event.button == 'right' then
@@ -269,9 +268,39 @@ function pkmeter:draw_tooltip()
   if lines and #lines > 0 then draw.tooltip(pointer.x, pointer.y, lines) end
 end
 
+-- Check Position
+-- Snap only moved windows when GNOME returns the pointer after a Super-drag
+function pkmeter:check_position()
+  local grid = math.tointeger(config.snap_grid) or 0
+  local view = views.current and views.module(views.current)
+  if not self.window_id or (grid <= 0 and not (view and view.moved)) then return end
+  local geometry = utils.run_command('xdotool getwindowgeometry --shell '..self.window_id)
+  local x, y = geometry:match('X=(%-?%d+)%s+Y=(%-?%d+)')
+  if not x then return end
+  x, y = tonumber(x), tonumber(y)
+  local previous = self.position
+  if previous and previous.x == x and previous.y == y then return end
+
+  -- The first entry records the configured position without snapping it.
+  local target = {x=x, y=y}
+  self.position = target
+  if not previous then return end
+  if grid > 0 then
+    target.x = utils.round(x / grid) * grid
+    target.y = utils.round(y / grid) * grid
+  end
+  if view and view.moved then
+    view:moved(target.x - previous.x, target.y - previous.y)
+  elseif target.x ~= x or target.y ~= y then
+    os.execute(string.format('xdotool windowmove -- %s %d %d 2>/dev/null',
+      self.window_id, target.x, target.y))
+  end
+end
+
 -- Conky Mouse Event
 -- Called on conky mouse events
 function conky_mouse_event(event)
+  if event.type == 'mouse_enter' then pkmeter:check_position() end
   if event.type == 'mouse_move' or (views.current and event.type == 'mouse_enter') then
     pkmeter.pointer = {x=event.x, y=event.y}
   elseif event.type == 'mouse_leave' then
@@ -308,10 +337,13 @@ end
 function pkmeter:undecorate()
   if self.undecorated then return end
   self.undecorated = true
-  os.execute("(for w in $(xdotool search --class Conky); do "..
-    "[ \"$(xdotool getwindowname $w)\" = '"..self.TITLE.."' ] && "..
-    "xprop -id $w -f _MOTIF_WM_HINTS 32c -set _MOTIF_WM_HINTS '2, 0, 0, 0, 0'; "..
-    "done) >/dev/null 2>&1 &")
+  self.window_id = utils.run_command("for w in $(xdotool search --class Conky); do "..
+    "[ \"$(xdotool getwindowname $w)\" = "..utils.shell_quote(self.TITLE).." ] && echo $w; "..
+    "done"):match('(%d+)%s*$')
+  if self.window_id then
+    os.execute("xprop -id "..self.window_id.." -f _MOTIF_WM_HINTS 32c "..
+      "-set _MOTIF_WM_HINTS '2, 0, 0, 0, 0' >/dev/null 2>&1 &")
+  end
 end
 
 -- Conky Main
